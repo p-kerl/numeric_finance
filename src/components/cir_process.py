@@ -1,7 +1,15 @@
+import logging
+import math
+
 import numpy as np
+import numpy.random
 import numpy.typing as npt
 
 from dataclasses import dataclass
+
+DEFAULT_RNG = np.random.default_rng(0)
+
+logger = logging.getLogger(__name__)
 
 @dataclass
 class CirProcess:
@@ -12,7 +20,16 @@ class CirProcess:
     gamma:float
 
     def __post_init__(self):
+        logging.debug(
+            f"Initiated CIR process with parameters kappa={self.kappa}; v_bar={self.v_bar}; v_zero={self.v_zero};"
+            f" gamma={self.gamma}. Feller condition is {'' if self._check_feller_condition() else 'NOT '}"
+            f"fulfilled."
+        )
         pass
+
+    def _check_feller_condition(self):
+        feller_condition:bool = 2 * self.kappa * self.v_bar > self.gamma ** 2
+        return feller_condition
 
     def _c_bar(self, t: float, s:float) -> float:
         return self.gamma ** 2 / (4 * self.kappa) * (1 - math.exp(-self.kappa * (t - s)))
@@ -31,9 +48,8 @@ class CirProcess:
             maturity:float=1,
             n_sim=100000,
             n_times=1000,
-            seed:float=42
+            rng: numpy.random.Generator = DEFAULT_RNG
     ) -> npt.NDArray[np.float64]:
-        rng = np.random.default_rng(seed=42)
 
         delta_t = maturity/n_times
 
