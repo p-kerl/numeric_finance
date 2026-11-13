@@ -22,7 +22,7 @@ class CirProcess:
     kappa:float
     v_bar:float
     v_zero:float
-    gamma:floatI
+    gamma:float
 
     def __post_init__(self):
         logging.debug(
