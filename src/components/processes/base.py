@@ -26,10 +26,12 @@ class AffineProcess(ABC):
 
     @abstractmethod
     def char_function(
-            self, u: complex, end_time: float, start_time: float = 0
+            self, u: npt.ArrayLike, end_time: float, start_time: float = 0
     ) -> npt.NDArray[np.complex128]:
         raise NotImplementedError
 
     @abstractmethod
-    def cos_vega_c_bar(self, u, end_time: float, start_time: float = 0) -> npt.NDArray[np.complex128]:
+    def cos_vega_c_bar(
+            self, u: npt.ArrayLike, end_time: float, start_time: float = 0
+    ) -> npt.NDArray[np.complex128]:
         raise NotImplementedError
