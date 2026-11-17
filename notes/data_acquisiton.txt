@@ -1,0 +1,95 @@
+DATA ACQUISITION PLAN — Option Calibration, Liquid US Underlyings
+=================================================================
+Goal: obtain (a) current option chain snapshots (liquid contracts),
+(b) one year of intraday returns per underlying, (c) matching spot/underlying
+prices. Zero budget assumed. Browser-only constraint applies to LSEG only.
+
+---------------------------------------------------------------------
+1. OPTION CHAINS (current snapshot, US underlyings)
+---------------------------------------------------------------------
+Primary: yfinance (free, ~15 min delayed)
+  - Full chain per expiry: bid, ask, lastPrice, volume, openInterest,
+    impliedVolatility.
+  - t = yf.Ticker("XYZ"); loop over t.options; t.option_chain(exp)
+    -> calls/puts DataFrames -> to_csv().
+  - Caveats: unofficial API (rate limits/blocking possible); snapshot
+    timestamp = download time — record it.
+
+Bulk/archived alternative: OptionsDX (free account, EOD archives)
+  - Full chains incl. IV and greeks as CSV; checkout at zero price.
+  - Good for reproducible archived snapshots; EOD, not live.
+
+LSEG browser: rejected — export drops/blanks real-time fields for
+large grids; not reliable for bulk snapshots.
+
+Fallback (paid, only if needed): Cboe DataShop, Polygon.io, Tradier.
+
+---------------------------------------------------------------------
+2. INTRADAY RETURNS (past year, minute-level)
+---------------------------------------------------------------------
+Primary: Alpaca Market Data API (free tier, $0, API key required)
+  - 7+ years of historical 1-min/1-hour/daily bars, US stocks/ETFs.
+  - CAVEAT: free tier = IEX-only feed (~2-3% of consolidated volume).
+    Fine for realised vol / return-process calibration on liquid names;
+    NOT suitable for microstructure work.
+  - Includes free options data (OPRA, indicative/delayed) — cross-check
+    chains with yfinance.
+
+Quality upgrade (one-off purchases, no subscription):
+  - Kibot: per-symbol 1-min bars, full history, from ~$40/symbol.
+  - FirstRateData: S&P 500 minute-data bundles (one-off).
+  - Use if IEX-only returns prove too noisy.
+
+LSEG status (for reference):
+  - Workspace browser QH: ~3 months intraday only -> insufficient.
+  - LSEG historical pricing API: ~1 year limit, at the boundary;
+    needs API entitlement (often absent from academic licences).
+  - LSEG Tick History: correct product (decades of ticks, REST),
+    enterprise-priced -> out of scope; free trial exists if desperate.
+  - ACTION: one-time check whether the university licence includes the
+    pricing API before writing off LSEG entirely.
+
+---------------------------------------------------------------------
+3. UNDERLYING / SPOT PRICES
+---------------------------------------------------------------------
+  - Alpaca same API as section 2 (consistent source) or yfinance.
+  - Fetch in the SAME operation/instant as the option quotes to keep
+    spot and premiums time-consistent; log the timestamp.
+
+---------------------------------------------------------------------
+4. CALIBRATION DATA HYGIENE (do not skip)
+---------------------------------------------------------------------
+  - Exercise style: US single-stock options are American. For
+    non-dividend payers, American calls == European (Merton) -> use as-is.
+    For dividend payers: compute implied vol via binomial (CRR, 100+
+    steps) or BAW approximation, not Black-Scholes directly.
+    Avoid American PUTS as proxies (larger early-exercise premium).
+  - Prefer index/ETF European contracts where available.
+  - Liquidity filter: keep contracts with nonzero volume/OI and
+    reasonable bid-ask spread (e.g. exclude spread > ~10% of mid).
+  - Moneyness: compute log-moneyness vs FORWARD, not spot:
+        k = ln(K / (F)),  F = S * exp((r - q) * tau)
+    (otherwise artificial skew tilt from carry).
+  - Snapshot consistency: one timestamp per calibration set; discard
+    rows with stale quotes (check lastTradeDate in yfinance chains).
+
+---------------------------------------------------------------------
+5. BACKUP / CROSS-CHECK SOURCES
+---------------------------------------------------------------------
+  - yfinance hourly bars (interval="1h"): ~730 days back — free
+    cross-check for Alpaca minute data at coarser resolution.
+  - Note yfinance minute-resolution limits: 1-min ~last week,
+    5-min ~60 days -> cannot substitute for a full year of minutes.
+  - OptionMetrics IvyDB: NOT available at this institution (checked).
+  - WRDS/TAQ: potential alternative if university gains WRDS access
+    (historical intraday quotes back to 1993).
+
+---------------------------------------------------------------------
+EXECUTION ORDER
+---------------------------------------------------------------------
+  1. Check LSEG pricing-API entitlement (if yes: pull year of minute
+     bars from LSEG; else proceed).
+  2. Alpaca: sign up, pull 1-min bars for chosen underlyings, past year.
+  3. yfinance: pull current chains per underlying; timestamp and save.
+  4. Filter chains (liquidity + exercise-style handling per section 4).
+  5. If IEX noise is a problem: one-off Kibot purchase per symbol.
