@@ -8,3 +8,8 @@ dependencies = [
     "pandas>=3.1.1",
     "yfinance>=1.8.0",
 ]
+
+[dependency-groups]
+dev = [
+    "pandas-stubs>=3.1.0.261029",
+]
