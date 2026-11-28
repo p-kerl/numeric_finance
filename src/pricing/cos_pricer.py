@@ -3,9 +3,7 @@ import math
 import numpy as np
 import numpy.typing as npt
 
-from components.instruments.pv_europeans import EuropeanOptionBase, EuropeanCall
 from components.processes.base import AffineProcess
-
 
 class CosPricer:
 
@@ -50,57 +48,87 @@ class CosPricer:
     def price_european(
             self,
             affine_process: AffineProcess,
-            strikes: npt.NDArray[np.float64],
-            maturity: float,
+            strikes_per_maturity: list[npt.NDArray[np.float64]]|npt.NDArray[np.float64],
+            maturities: list[float],
             call: bool = True,
-    ) -> dict:
+    ) -> list[dict]:
 
         riskfree = affine_process.get_riskfree_rate()
         starting_value = affine_process.get_starting_price()
 
-        log_moneyness = np.log(starting_value / strikes)
+        if isinstance(strikes_per_maturity, np.ndarray):
+            strikes_seq = [strikes_per_maturity] * len(maturities)
+        elif isinstance(strikes_per_maturity, (list, tuple)):
+            if len(strikes_per_maturity) != len(maturities):
+                raise ValueError("If submitting a strike grid per maturity, the number of strike grids must match"
+                                  " the number of maturities.")
+            strikes_seq = strikes_per_maturity
+        else:
+            raise TypeError("strikes_per_maturity must be an ndarray (shared grid) "
+                            "or a list of ndarrays, one per maturity.")
 
-        a = - self.integration_range * math.sqrt(maturity)
-        b = -a
+        if any(m <= 0 for m in maturities):
+            raise ValueError("maturities must be positive.")
 
-        price_value = np.zeros(len(strikes), dtype="complex")
-        delta_value = np.zeros(len(strikes), dtype="complex")
-        gamma_value = np.zeros(len(strikes), dtype="complex")
-        vega_value = np.zeros(len(strikes), dtype="complex")
+        if any(np.min(k) <= 0 for k in strikes_seq):
+            raise ValueError("strikes_per_maturity must be composed of positive arrays.")
 
-        for k in range(self.number_terms):
-            part1 = affine_process.char_function(
-                u=k * math.pi / (b - a),
-                end_time=maturity
-            )
+        output = []
 
-            part2 = self._u_k(k, a, b, call=call)
+        for strikes, maturity in zip(strikes_seq, maturities):
 
-            part3 = np.exp(1j * k * math.pi * (log_moneyness - a) / (b - a))
+            log_moneyness = np.log(starting_value / strikes)
 
-            part4 = 1j * k * math.pi / (b - a)
+            a = - self.integration_range * math.sqrt(maturity)
+            b = -a
 
-            part5 = (part4 ** 2 - part4)
+            if not (np.min(log_moneyness) >= a and np.max(log_moneyness) < b):
+                raise ValueError("The log moneyness grid was not fully between a and b.")
 
-            correction = .5 if k == 0 else 1
+            price_value = np.zeros(len(strikes), dtype="complex")
+            delta_value = np.zeros(len(strikes), dtype="complex")
+            gamma_value = np.zeros(len(strikes), dtype="complex")
+            vega_value = np.zeros(len(strikes), dtype="complex")
 
-            price_value += correction * part1 * part2 * part3
-            delta_value += correction * part1 * part2 * part3 * part4
-            gamma_value += correction * part1 * part2 * part3 * part5
-            vega_value += (correction * part1 * part2 * part3 *
-                           affine_process.cos_vega_c_bar(
-                               u=k * math.pi / (b - a),
-                               end_time= maturity
-                           ))
+            for k in range(self.number_terms):
+                part1 = affine_process.char_function(
+                    u=k * math.pi / (b - a),
+                    end_time=maturity
+                )
 
-        prices = strikes * math.exp(-riskfree * maturity) * np.real(price_value)
-        deltas = strikes / starting_value * math.exp(-riskfree * maturity) * np.real(delta_value)
-        gammas = strikes / (starting_value ** 2) * math.exp(-riskfree * maturity) * np.real(gamma_value)
-        vegas = strikes * math.exp(-riskfree * maturity) * np.real(vega_value)
+                part2 = self._u_k(k, a, b, call=call)
 
-        return {
-            "prices": prices,
-            "deltas": deltas,
-            "gammas": gammas,
-            "vegas": vegas
-        }
+                part3 = np.exp(1j * k * math.pi * (log_moneyness - a) / (b - a))
+
+                part4 = 1j * k * math.pi / (b - a)
+
+                part5 = (part4 ** 2 - part4)
+
+                correction = .5 if k == 0 else 1
+
+                price_value += correction * part1 * part2 * part3
+                delta_value += correction * part1 * part2 * part3 * part4
+                gamma_value += correction * part1 * part2 * part3 * part5
+                vega_value += (correction * part1 * part2 * part3 *
+                               affine_process.cos_vega_c_bar(
+                                   u=k * math.pi / (b - a),
+                                   end_time= maturity
+                               ))
+
+            prices = strikes * math.exp(-riskfree * maturity) * np.real(price_value)
+            deltas = strikes / starting_value * math.exp(-riskfree * maturity) * np.real(delta_value)
+            gammas = strikes / (starting_value ** 2) * math.exp(-riskfree * maturity) * np.real(gamma_value)
+            vegas = strikes * math.exp(-riskfree * maturity) * np.real(vega_value)
+
+            result_dict = {
+                "maturity": maturity,
+                "strikes": strikes,
+                "prices": prices,
+                "deltas": deltas,
+                "gammas": gammas,
+                "vegas": vegas
+            }
+
+            output.append(result_dict)
+
+        return output

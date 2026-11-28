@@ -9,17 +9,17 @@ DATA_DIR = '../data/option_prices'
 TICKER = 'AAPL'
 
 def find_newest(ticker: str, folder: str = DATA_DIR) -> Path:
-    pattern = re.compile(rf"^{TICKER}_chain_(\d{{4}}-\d{{2}}-\d{{2}}_\d{{4}})\.csv$")
+    pattern = re.compile(rf"^{ticker}_chain_(\d{{4}}-\d{{2}}-\d{{2}}_\d{{4}})\.csv$")
     matches = []
 
-    for f in Path(DATA_DIR).iterdir():
+    for f in Path(folder).iterdir():
         m = pattern.match(f.name)
         if m:
             ts = datetime.strptime(m.group(1), "%Y-%m-%d_%H%M")
             matches.append((ts, f))
 
     if not matches:
-        raise FileNotFoundError(f"No file matching '{TICKER}_chain_*.csv' found")
+        raise FileNotFoundError(f"No file matching '{ticker}_chain_*.csv' found")
     else:
         matches.sort(key=lambda x: x[0])
         newest_ts, newest = matches[-1]
