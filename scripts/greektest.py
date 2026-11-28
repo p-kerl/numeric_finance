@@ -32,15 +32,16 @@ def main():
 
     pricer = CosPricer(integration_range=6, number_terms=2 ** 10)
 
-    cos_eval = pricer.price_european(process, strikes, maturity, call=True)
+    # single-maturity call: bare ndarray -> shared-grid branch, result unwrapped once
+    cos_eval = pricer.price_european(process, strikes, [maturity], call=True)[0]
 
     _epsilon = 1e-2
     fd_eval = {}
 
     def price(process_to_price: HestonProcess) -> np.ndarray:
         return pricer.price_european(
-            process_to_price, strikes, maturity, call=True
-        )["prices"]
+            process_to_price, strikes, [maturity], call=True
+        )[0]["prices"]
 
     base_prices = price(process)
 
