@@ -1,12 +1,15 @@
+import logging
+
 import numpy as np
+import numpy.typing as npt
 
 from components.processes.base import AffineProcess
 from pricing.cos_pricer import CosPricer
-
-import numpy.typing as npt
-
 from pricing.implied_vol_solver import ImpliedVolSolver
 
+ITM_THRESHOLD = -1e-2
+
+logger = logging.getLogger(__name__)
 
 class CosUtils:
 
@@ -84,7 +87,7 @@ class CosUtils:
         fw_log_moneyness:npt.NDArray[np.float64],
         starting_price:float
     ) -> npt.NDArray[np.float64]:
-        put_price = call_price - starting_price * (np.exp(fw_log_moneyness) - 1)
+        put_price = call_price + starting_price * (np.exp(fw_log_moneyness) - 1)
         return put_price
 
     def get_calibration_table(
@@ -107,6 +110,9 @@ class CosUtils:
         :param strikes_per_maturity: Either a list of arrays of strikes, which corresponds to a separate grid for each
         maturity, or an array, which corresponds to the same strike grid for each maturity.
         :param maturities: The maturities of interest, given as a list.
+        :param calculate_implied_vol: Whether to calculate the implied volatility or not.
+        :param use_only_call_side: Whether to use only call side and get OTM puts via PC-parity, or to calculate both
+        call and put prices and check no-arbitrage.
         """
 
         risk_free_rate = affine_process.get_riskfree_rate()
@@ -126,7 +132,21 @@ class CosUtils:
             calculate_implied_vol=calculate_implied_vol,
         )
 
-        if not use_only_call_side:
+        if use_only_call_side:
+            itm_rows = table_calls[:, 0] < ITM_THRESHOLD
+
+            table_options = table_calls.copy()
+
+            table_options[itm_rows, 2] = self._call_to_put(
+                call_price=table_options[itm_rows, 2],
+                fw_log_moneyness=table_options[itm_rows, 0],
+                starting_price=starting_price,
+            )
+
+            table_options[itm_rows, 6] = False
+            table_options[itm_rows, 3] += -1
+
+        else:
             pricer_output_puts = self.cos_pricer.price_european(
                 affine_process=affine_process,
                 strikes_per_maturity=strikes_per_maturity,
@@ -142,14 +162,21 @@ class CosUtils:
             )
 
             call_implied_put_prices = self._call_to_put(
-                call_price=table_calls[: 2],
-                fw_log_moneyness=table_calls[: 0],
+                call_price=table_calls[:, 2],
+                fw_log_moneyness=table_calls[:, 0],
                 starting_price=starting_price,
             )
 
-            if max(abs(call_implied_put_prices - table_puts[: 2])) > 1e-6:
-                print("[WARN] Put call parity was violated") #Replace this later when threading logging through
+            if max(abs(call_implied_put_prices - table_puts[:, 2])) > 1e-6:
+                logger.warning(f"Largest abs. mispricing was {max(abs(call_implied_put_prices - table_puts[:, 2]))}")
 
-        # Final merge -> If calls OTM, keep call rows, else use put rows
+            table_options = np.concatenate([table_calls, table_puts])
 
-        # Output
+            rows_to_keep = (
+                ((table_options[:, 0] < ITM_THRESHOLD) & (table_options[:, 6] == 0))|
+                ((table_options[:, 0] >= ITM_THRESHOLD) & (table_options[:, 6] == 1))
+            )
+
+            table_options = table_options[rows_to_keep, :]
+
+        return table_options

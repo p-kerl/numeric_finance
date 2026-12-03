@@ -9,37 +9,57 @@ class CosPricer:
 
     def __init__(
             self,
-            integration_range: float,
-            number_terms: int
+            integration_range: float = 6,
+            number_terms: int = 2 ** 10
     ):
 
         self.integration_range = integration_range
         self.number_terms = number_terms
 
     @staticmethod
-    def _chi(k: int, a: float, b: float, c: float, d: float) -> float:
-        part1 = 1 / (1 + (k * math.pi / (b - a)) ** 2)
-        part2 = (
-                math.cos(k * math.pi * (d - a) / (b - a)) * math.exp(d) -
-                math.cos(k * math.pi * (c - a) / (b - a)) * math.exp(c) +
-                k * math.pi / (b - a) * math.sin(k * math.pi * (d - a) / (b - a)) * math.exp(d) -
-                k * math.pi / (b - a) * math.sin(k * math.pi * (c - a) / (b - a)) * math.exp(c)
+    def _chi(k: int, a: float, b: float, c: float, d: float) -> npt.NDArray[np.float64]:
+        part1:float = 1 / (1 + (k * math.pi / (b - a)) ** 2)
+        part2:npt.NDArray[np.float64] = (
+                np.cos(k * math.pi * (d - a) / (b - a)) * np.exp(d) -
+                np.cos(k * math.pi * (c - a) / (b - a)) * np.exp(c) +
+                k * math.pi / (b - a) * np.sin(k * math.pi * (d - a) / (b - a)) * np.exp(d) -
+                k * math.pi / (b - a) * np.sin(k * math.pi * (c - a) / (b - a)) * np.exp(c)
         )
 
         return part1 * part2
 
     @staticmethod
-    def _psi(k: int, a: float, b: float, c: float, d: float) -> float:
-        if k == 0:
-            return d - c
+    def _psi(
+            k: npt.NDArray[np.int64],
+            a: float,
+            b: float,
+            c: float,
+            d: float,
+    ) -> npt.NDArray[np.float64]:
+        result = np.empty_like(k, dtype=np.float64)
 
-        return (
-                (math.sin(k * math.pi * (d - a) / (b - a)) -
-                 math.sin(k * math.pi * (c - a) / (b - a))
-                 ) * (b - a) / (k * math.pi)
+        k_pi_over_range = k * math.pi / (b - a)
+
+        # k = 0 term: integral of 1 over [c, d].
+        result[k == 0] = d - c
+
+        # k > 0 terms: closed-form sine integral.
+        nonzero = k != 0
+        result[nonzero] = (
+                (np.sin(k_pi_over_range[nonzero] * (d - a)) -
+                 np.sin(k_pi_over_range[nonzero] * (c - a))
+                 ) / (k_pi_over_range[nonzero])
         )
 
-    def _u_k(self, k: int, a: float, b: float, call: bool = True):
+        return result
+
+    def _u_k(
+            self,
+            k: npt.NDArray[np.int64],
+            a: float,
+            b: float,
+            call: bool = True,
+    ) -> npt.NDArray[np.float64]:
         if call:
             return 2 / (b - a) * (self._chi(k, a, b, c=0, d=b) - self._psi(k, a, b, c=0, d=b))
         else:
@@ -48,11 +68,15 @@ class CosPricer:
     def price_european(
             self,
             affine_process: AffineProcess,
-            strikes_per_maturity: list[npt.NDArray[np.float64]]|npt.NDArray[np.float64],
+            strikes_per_maturity: list[npt.NDArray[np.float64]] | npt.NDArray[np.float64],
             maturities: list[float],
             call: bool = True,
     ) -> list[dict]:
+        """Price European options via the COS method, vectorized over the series terms.
 
+        Requires the process's `char_function` and `cos_vega_c_bar` to accept
+        `u` as a 1-D array (element-wise evaluation) in addition to scalars.
+        """
         riskfree = affine_process.get_riskfree_rate()
         starting_value = affine_process.get_starting_price()
 
@@ -61,7 +85,7 @@ class CosPricer:
         elif isinstance(strikes_per_maturity, (list, tuple)):
             if len(strikes_per_maturity) != len(maturities):
                 raise ValueError("If submitting a strike grid per maturity, the number of strike grids must match"
-                                  " the number of maturities.")
+                                 " the number of maturities.")
             strikes_seq = strikes_per_maturity
         else:
             raise TypeError("strikes_per_maturity must be an ndarray (shared grid) "
@@ -70,8 +94,12 @@ class CosPricer:
         if any(m <= 0 for m in maturities):
             raise ValueError("maturities must be positive.")
 
-        if any(np.min(k) <= 0 for k in strikes_seq):
-            raise ValueError("strikes_per_maturity must be composed of positive arrays.")
+        if any(len(k) == 0 or np.min(k) <= 0 for k in strikes_seq):
+            raise ValueError("strikes_per_maturity must be non-empty, positive arrays.")
+
+        k_vec = np.arange(self.number_terms)
+        correction_vec = np.ones(self.number_terms)
+        correction_vec[0] = 0.5
 
         output = []
 
@@ -85,35 +113,34 @@ class CosPricer:
             if not (np.min(log_moneyness) >= a and np.max(log_moneyness) < b):
                 raise ValueError("The log moneyness grid was not fully between a and b.")
 
-            price_value = np.zeros(len(strikes), dtype="complex")
-            delta_value = np.zeros(len(strikes), dtype="complex")
-            gamma_value = np.zeros(len(strikes), dtype="complex")
-            vega_value = np.zeros(len(strikes), dtype="complex")
+            u_vec = k_vec * math.pi / (b - a)
 
-            for k in range(self.number_terms):
-                part1 = affine_process.char_function(
-                    u=k * math.pi / (b - a),
-                    end_time=maturity
-                )
+            # One vectorized characteristic-function evaluation per maturity.
+            part1_vec = affine_process.char_function(u=u_vec, end_time=maturity)
 
-                part2 = self._u_k(k, a, b, call=call)
+            # Fourier coefficients, vectorized over k.
+            part2_vec = self._u_k(k_vec, a, b, call=call)
 
-                part3 = np.exp(1j * k * math.pi * (log_moneyness - a) / (b - a))
+            # Phase matrix: (number_terms, n_strikes).
+            phase_matrix = np.outer(k_vec, log_moneyness - a) * math.pi / (b - a)
+            part3_mat = np.exp(1j * phase_matrix)
 
-                part4 = 1j * k * math.pi / (b - a)
+            # Column-vector factors (number_terms, 1), broadcast against the phase matrix.
+            factor = (correction_vec * part1_vec * part2_vec)[:, None]
+            part4_vec = 1j * u_vec
+            part5_vec = part4_vec ** 2 - part4_vec
 
-                part5 = (part4 ** 2 - part4)
-
-                correction = .5 if k == 0 else 1
-
-                price_value += correction * part1 * part2 * part3
-                delta_value += correction * part1 * part2 * part3 * part4
-                gamma_value += correction * part1 * part2 * part3 * part5
-                vega_value += (correction * part1 * part2 * part3 *
-                               affine_process.cos_vega_c_bar(
-                                   u=k * math.pi / (b - a),
-                                   end_time= maturity
-                               ))
+            price_value = np.sum(factor * part3_mat, axis=0)
+            delta_value = np.sum(factor * part4_vec[:, None] * part3_mat, axis=0)
+            gamma_value = np.sum(factor * part5_vec[:, None] * part3_mat, axis=0)
+            vega_value = np.sum(
+                factor
+                * np.asarray(
+                    affine_process.cos_vega_c_bar(u=u_vec, end_time=maturity)
+                )[:, None]
+                * part3_mat,
+                axis=0,
+            )
 
             prices = strikes * math.exp(-riskfree * maturity) * np.real(price_value)
             deltas = strikes / starting_value * math.exp(-riskfree * maturity) * np.real(delta_value)
@@ -126,7 +153,7 @@ class CosPricer:
                 "prices": prices,
                 "deltas": deltas,
                 "gammas": gammas,
-                "vegas": vegas
+                "vegas": vegas,
             }
 
             output.append(result_dict)
