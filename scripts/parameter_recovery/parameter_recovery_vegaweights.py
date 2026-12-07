@@ -19,7 +19,7 @@ import numpy as np
 from components.specifications.heston_specification import HestonSpec
 from pricing.cos_pricer import CosPricer
 from fitting.riskneutral_calibrator import RiskNeutralCalibrator
-from pricing.cos_utils import ITM_THRESHOLD
+from pricing.cos_utils import ATM_THRESHOLD
 from pricing.implied_vol_solver import ImpliedVolSolver
 
 # --- Ground truth: same equity-like parameters as the other recovery tests ----
@@ -70,7 +70,7 @@ def main():
         )[0]
 
         for i, x in enumerate(fwm):
-            is_call_side = x >= ITM_THRESHOLD
+            is_call_side = x >= ATM_THRESHOLD
             all_strikes.append(strikes[i])
             all_maturities.append(maturity)
             all_calls.append(is_call_side)

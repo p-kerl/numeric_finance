@@ -7,7 +7,7 @@ from components.processes.base import AffineProcess
 from pricing.cos_pricer import CosPricer
 from pricing.implied_vol_solver import ImpliedVolSolver
 
-ITM_THRESHOLD = -1e-2
+ATM_THRESHOLD = -1e-2
 
 logger = logging.getLogger(__name__)
 
@@ -16,8 +16,10 @@ class CosUtils:
     def __init__(
             self,
             cos_pricer: CosPricer,
+            atm_threshold: float = ATM_THRESHOLD,
     ) -> None:
         self.cos_pricer = cos_pricer
+        self.atm_threshold = atm_threshold
 
     @staticmethod
     def _table_maker(
@@ -115,6 +117,8 @@ class CosUtils:
         call and put prices and check no-arbitrage.
         """
 
+        logger.debug(f"Calculating calibration table for {len(maturities)} maturities.")
+
         risk_free_rate = affine_process.get_riskfree_rate()
         starting_price = affine_process.get_starting_price()
 
@@ -133,7 +137,7 @@ class CosUtils:
         )
 
         if use_only_call_side:
-            itm_rows = table_calls[:, 0] < ITM_THRESHOLD
+            itm_rows = table_calls[:, 0] < self.atm_threshold
 
             table_options = table_calls.copy()
 
@@ -142,6 +146,9 @@ class CosUtils:
                 fw_log_moneyness=table_options[itm_rows, 0],
                 starting_price=starting_price,
             )
+
+            logger.debug(f"Calculated call prices and transformed {int(np.sum(itm_rows))} "
+                         f"of {table_calls.shape[0]} calls to puts.")
 
             table_options[itm_rows, 6] = False
             table_options[itm_rows, 3] += -1
@@ -173,10 +180,14 @@ class CosUtils:
             table_options = np.concatenate([table_calls, table_puts])
 
             rows_to_keep = (
-                ((table_options[:, 0] < ITM_THRESHOLD) & (table_options[:, 6] == 0))|
-                ((table_options[:, 0] >= ITM_THRESHOLD) & (table_options[:, 6] == 1))
+                    ((table_options[:, 0] < self.atm_threshold) & (table_options[:, 6] == 0)) |
+                    ((table_options[:, 0] >= self.atm_threshold) & (table_options[:, 6] == 1))
             )
+
+            logger.debug(f"Calculated call and put prices separately and kept {int(np.sum(rows_to_keep))} of"
+                         f" {table_options.shape[0]} rows.")
 
             table_options = table_options[rows_to_keep, :]
 
+        logger.debug("Successfully calculated the calibration table.")
         return table_options

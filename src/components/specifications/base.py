@@ -24,3 +24,7 @@ class Specification(ABC):
     @abstractmethod
     def get_bounds(self) -> Tuple[npt.NDArray[np.float64], npt.NDArray[np.float64]]:
         raise NotImplementedError()
+
+    @abstractmethod
+    def get_parameter_names(self) -> list[str]:
+        raise NotImplementedError()

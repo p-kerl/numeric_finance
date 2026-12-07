@@ -42,7 +42,7 @@ def main():
 
     for maturity in MATURITIES:
         forward = SPOT * math.exp(RISKFREE * maturity)
-        n_below, n_above = 12, 12
+        n_below, n_above = 9, 9
         strikes = forward * np.exp(np.arange(-n_below, n_above + 1) * GRID_DX)
         fw_log_moneyness = np.log(strikes / forward)
 
@@ -138,6 +138,7 @@ def main():
         strikes=strikes_arr,
         maturities=maturities_arr,
         market_prices=prices_arr,
+        call_bools=calls_arr,
     )
     resid_true = calibrator.calculate_residuals(TRUE_SPEC, scheme="plain_price")
     resid_fit = calibrator.calculate_residuals(fitted_spec, scheme="plain_price")

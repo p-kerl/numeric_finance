@@ -1,9 +1,12 @@
+import logging
 import math
 
 import numpy as np
 import numpy.typing as npt
 
 from components.processes.base import AffineProcess
+
+logger = logging.getLogger(__name__)
 
 class CosPricer:
 
@@ -12,9 +15,10 @@ class CosPricer:
             integration_range: float = 6,
             number_terms: int = 2 ** 10
     ):
-
         self.integration_range = integration_range
         self.number_terms = number_terms
+        logger.debug(f'Initializing CosPricer with integration range: {self.integration_range} and'
+                     f' number of terms: {self.number_terms}')
 
     @staticmethod
     def _chi(k: int, a: float, b: float, c: float, d: float) -> npt.NDArray[np.float64]:
