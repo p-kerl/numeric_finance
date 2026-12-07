@@ -127,6 +127,7 @@ class Calibration:
             strikes=cleaned_data['strikes'].to_numpy(),
             maturities=cleaned_data['maturities'].to_numpy(),
             market_prices=cleaned_data['mid_prices'].to_numpy(),
+            call_bools=cleaned_data['call_bools'].to_numpy(),
             market_iv=cleaned_data['implied_vols'].to_numpy(),
         )
 
