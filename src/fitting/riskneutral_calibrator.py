@@ -37,28 +37,28 @@ class RiskNeutralCalibrator:
     as a put.
 
     Attributes:
-        riskfree_rate: float The riskfree interest rate
-        underlying_price: float The underlying price at time 0
-        strikes: npt.NDArray[np.float64] An array of strikes of market traded options. Must have same length and order
+        riskfree_rate (float): The riskfree interest rate
+        underlying_price (float): The underlying price at time 0
+        strikes (npt.NDArray[np.float64]): An array of strikes of market traded options. Must have same length and order
             as all other input arrays.
-        maturities: npt.NDArray[np.float64] An array of maturities of market traded options. Must have same length and
+        maturities (npt.NDArray[np.float64]): An array of maturities of market traded options. Must have same length and
             order as all other input arrays.
-        market_prices: npt.NDArray[np.float64] An array of market prices of traded options. Must have same length and
+        market_prices (npt.NDArray[np.float64]): An array of market prices of traded options. Must have same length and
             order as all other input arrays.
-        call_bools: npt.NDArray[np.bool_] An array of booleans with value 1 for calls and 0 for puts. Must have same
+        call_bools (npt.NDArray[np.bool_]): An array of booleans with value 1 for calls and 0 for puts. Must have same
             length and order as all other input arrays.
-        market_iv: Optional[npt.NDArray[np.float64]] An array of market implied volatilities. Must have same length
+        market_iv (Optional[npt.NDArray[np.float64]]): An array of market implied volatilities. Must have same length
              and order as all other input arrays. Default is None. If None, will be calculated via Brent's Root Solver.
-        cos_pricer: CosPricer The pricer used to calculate prices used in calibration. Left open in case user wishes to
+        cos_pricer (CosPricer): The pricer used to calculate prices used in calibration. Left open in case user wishes to
             adjust solver settings. It is recommended to use the default.
-        max_sort_attempts: int The calibration table to market table sorting scheme is cached for runtime reasons. If the
+        max_sort_attempts (int): The calibration table to market table sorting scheme is cached for runtime reasons. If the
             cached scheme fails, the matching is recomputed. This gives the maximum number of recomputations.
-        match_tolerance: The maximum tolerated difference in forward log moneyness accepted in matching. It is typically
+        match_tolerance (float): The maximum tolerated difference in forward log moneyness accepted in matching. It is typically
             recommended to leave this at the default level.
-        atm_threshold: The lowest forward log moneyness at which the initiator expects to find puts. See the explanation
+        atm_threshold (float): The lowest forward log moneyness at which the initiator expects to find puts. See the explanation
             above.
-        weighting_band: If the calibration scheme weights the ATM region more heavily, this defines the ATM region.
-        atm_weight: If the calibration scheme weights the ATM region more heavily, this defines the weight which gets
+        weighting_band (float): If the calibration scheme weights the ATM region more heavily, this defines the ATM region.
+        atm_weight (float): If the calibration scheme weights the ATM region more heavily, this defines the weight which gets
             applied.
     """
 
@@ -282,23 +282,28 @@ class RiskNeutralCalibrator:
         Sets up and solves the risk neutral calibration problem.
 
         Parameters:
-            initial_spec (Specification): The specification of the affine process to be fitted. The parameters of this
-                specification are used as the initial point when solving the problem.
-            scheme (str): The scheme according to which the problem is solved.\n
-                If 'plain_price', the plain difference of model and market prices is used. This scheme is recommended
-                for an initial, quick calibration.\n
-                If 'weighted_price', price residuals within an ATM band are weighted more strongly. This scheme is
-                useful to enforce ATM BS price equality in an existing specification.\n
-                If 'vega_linearized', the price residuals are divided by the market vega. This weighting scheme is
-                useful to fit the smile shape well, at the cost of ATM fit.\n
-                If 'implied_vol', the difference in model and market implied volatility is used as a residual. This is
-                recommended in the literature to ensure accuracy, but is numerically costly and may fail to converge.
-                It is advisable to use a 'plain_price' scheme to find a suitable initial point to reduce computation
-                time and improve convergence.
+            initial_spec (Specification): The specification of the affine process
+                to be fitted. Its parameters are used as the initial point.
+            scheme (str): The scheme according to which the problem is solved.
+
+                - 'plain_price': plain difference of model and market prices.
+                  Recommended for an initial, quick calibration.
+                - 'weighted_price': price residuals within an ATM band are
+                  weighted more strongly. Useful to enforce ATM BS price equality
+                  in an existing specification.
+                - 'vega_linearized': price residuals are divided by the market
+                  vega. Fits the smile shape well, at the cost of ATM fit.
+                - 'implied_vol': difference of model and market implied volatility
+                  is used as a residual. Recommended in the literature, but
+                  numerically costly and may fail to converge.
+
+                It is advisable to use a 'plain_price' scheme first to find a
+                suitable initial point, reducing computation time and improving
+                convergence.
 
         Returns:
-            Specification: A specification of the same type as the intial_spec, but with the parameters replaced by the
-                fitted parameters.
+            Specification: A specification of the same type as initial_spec,
+                but with the parameters replaced by the fitted parameters.
         """
 
         if scheme not in ALLOWED_SCHEMES:
