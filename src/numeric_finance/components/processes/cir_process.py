@@ -16,7 +16,7 @@ class CirProcess:
 
     """
     The Cox-Ingersoll-Ross process. It is the mean-reverting process driving the stochastic variance in the Heston
-    model. For details, see Osterlee and Grzelak (2020), "Mathematical Modeling and Computation in Finance", Chapter 8.
+    model. For details, see Oosterlee and Grzelak (2020), "Mathematical Modeling and Computation in Finance", Chapter 8.
     """
 
     kappa:float
@@ -46,7 +46,7 @@ class CirProcess:
     def _c_bar(self, t: float, s:float) -> float:
 
         """
-        The function can be found on p.279 in Osterlee and Grzelak (2020), "Mathematical Modeling and Computation
+        The function can be found on p.279 in Oosterlee and Grzelak (2020), "Mathematical Modeling and Computation
         in Finance".
         :param t: Time at discretization step.
         :param s: Time at previous discretization step.
@@ -60,7 +60,7 @@ class CirProcess:
 
     def _kappa_bar(self, t:float, s:float, v_s:npt.NDArray[np.float64]) -> npt.NDArray[np.float64]:
         """
-        The function can be found on p.279 in Osterlee and Grzelak (2020), "Mathematical Modeling and Computation
+        The function can be found on p.279 in Oosterlee and Grzelak (2020), "Mathematical Modeling and Computation
         in Finance".
         :param t: Time at discretization step.
         :param s: Time at previous discretization step.
@@ -82,7 +82,7 @@ class CirProcess:
 
         """
         Simulation of the CIR process via sampling from the noncentral chi square distribution. The implementation
-        follows Osterlee and Grzelak (2020), Section 9.3.3
+        follows Oosterlee and Grzelak (2020), Section 9.3.3
         :param maturity: The time up to which the process values are simulated
         :param n_sim: How many paths of the process get simulated.
         :param n_times: The resolution of the time grid.

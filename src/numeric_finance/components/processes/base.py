@@ -8,7 +8,7 @@ import numpy.typing as npt
 class AffineProcess(ABC):
 
     """
-    The abstract base class for all affine processes. For details on affine processes, see for example  Osterlee and
+    The abstract base class for all affine processes. For details on affine processes, see for example  Oosterlee and
     Grzelak (2020), "Mathematical Modeling and Computation in Finance", Chapter 7.
     """
 

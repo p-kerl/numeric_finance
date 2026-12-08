@@ -11,12 +11,12 @@ logger = logging.getLogger(__name__)
 class CosPricer:
 
     """
-    The COS method for European Option valuation as described in Chapter 6 of Osterlee & Grzelak (2020). Essentially,
+    The COS method for European Option valuation as described in Chapter 6 of Oosterlee & Grzelak (2020). Essentially,
     we substitute the density function by its Fourier cosine expansion. Advantages of the Fourier Cosine method is that
     Greeks are computed at essentially zero added numerical cost, and that we can find the prices at exact strikes.
 
     Attributes:
-        integration_range (float): We use the simple integration range proposed in Remark 6.4.2 on page 179 of Osterlee
+        integration_range (float): We use the simple integration range proposed in Remark 6.4.2 on page 179 of Oosterlee
             & Grzelak (2020). This is the recommended procedure when pricing multiple strikes simultaneously. The
             integration range is computed as -+ integration_range * sqrt(maturity).
         number_terms (float): The number of terms in the Fourier cosine expansion. Increasing this buys numerical
@@ -39,7 +39,7 @@ class CosPricer:
     ) -> npt.NDArray[np.float64]:
 
         """
-        The function chi in Equation (6.32) on page 172 of Osterlee & Grzelak (2020), giving a part of the cosine series
+        The function chi in Equation (6.32) on page 172 of Oosterlee & Grzelak (2020), giving a part of the cosine series
             coefficient.
 
         Parameters:
@@ -73,7 +73,7 @@ class CosPricer:
     ) -> npt.NDArray[np.float64]:
 
         """
-        The function psi in Equation (6.33) on page 172 of Osterlee & Grzelak (2020), giving a part of the cosine series
+        The function psi in Equation (6.33) on page 172 of Oosterlee & Grzelak (2020), giving a part of the cosine series
             coefficient.
 
         Parameters:
@@ -113,7 +113,7 @@ class CosPricer:
     ) -> npt.NDArray[np.float64]:
 
         """
-        The functions H_call and H_put in Equations (6.34) and (6.35) on page 173 of Osterlee & Grzelak (2020). These
+        The functions H_call and H_put in Equations (6.34) and (6.35) on page 173 of Oosterlee & Grzelak (2020). These
         are the cosine series coefficients used in Equation (6.28) for calls and puts, respectively.
 
         Parameters:
@@ -139,7 +139,7 @@ class CosPricer:
     ) -> list[dict]:
         """
         The COS method for European option valuation. The core is an implementation of Equation (6.28) on page 171 of
-        Osterlee & Grzelak (2020), vectorized over all expansion terms to optimize runtime. We also implement the
+        Oosterlee & Grzelak (2020), vectorized over all expansion terms to optimize runtime. We also implement the
         computation of the option Greeks Delta (6.36), Gamma (6.37) and Vega (8.56).
 
         Parameters:

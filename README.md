@@ -4,7 +4,7 @@ This package implements typical numerical operations in quantitative finance. Th
 common affine diffusion processes, three operations. Calibration under riskneutral measure, calibration under
 physical measure, and Monte Carlo simulation.
 
-I mostly follow Osterlee & Grzelak (2020), "Mathematical Modeling and Computation in Finance", and will reference this
+I mostly follow Oosterlee & Grzelak (2020), "Mathematical Modeling and Computation in Finance", and will reference this
 quite commonly in the documentation.
 
 ## Current state
@@ -60,7 +60,7 @@ puts = pricer.price_european(process, strikes_per_maturity=[strikes],
 
 # keep OTM quotes: calls above the forward, puts below
 otm = strikes >= forward
-chain_prices = np.array(np.where(otm, calls, puts), dtype= np.float64)
+chain_prices = np.array(np.where(otm, calls, puts), dtype=np.float64)
 
 # --- Calibrate from an (intentionally wrong) initial guess ---
 fitted = calibrate_riskneutral(
@@ -76,10 +76,19 @@ fitted = calibrate_riskneutral(
 for name, p, t in zip(fitted.get_parameter_names(), fitted.get_parameters(), [1.5, 0.04, 0.03, 0.5, -0.7]):
     print(f"{name:>6}: {p:.4f}   (true {t})")
 ```
+
+```text
+ kappa: 1.5000   (true 1.5)
+ v_bar: 0.0400   (true 0.04)
+v_zero: 0.0300   (true 0.03)
+ gamma: 0.5000   (true 0.5)
+   rho: -0.7000   (true -0.7)
+```
+
 ## Project Layout
 
 While the project is at an overall early stage of development, the layout of the project is already well planned. The
-current setup of src/quantfinance is split into three parts.
+current setup of src/numeric_finance is split into three parts.
 
 - **Components** contains all objects which are mainly used to save attributes and supply methods. All processes are
 defined here. All affine processes will also have a specification, which is the basic object used in fitting.
@@ -94,21 +103,18 @@ AAPL options data. (The AAPL data is not supplied, a script for getting it via y
 (https://pypi.org/project/yfinance/) is supplied in /scripts/data_acquisition).
 The test scripts are largely AI-generated.
 
-
-
 ## License
 
-    Copyright (C) 2026  Patrick Kerl
+Copyright 2026 Patrick Kerl
 
-    This program is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
 
-    This program is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
+http://www.apache.org/licenses/LICENSE-2.0
 
-    You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.

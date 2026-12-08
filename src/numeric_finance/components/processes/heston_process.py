@@ -62,7 +62,7 @@ class HestonProcess(AffineProcess):
 
     def _function_d1(self, u: npt.NDArray[np.complex128]) -> npt.NDArray[np.complex128]:
         """
-        The helper function D_1 as found in Osterlee & Grzelak (2020), p. 248
+        The helper function D_1 as found in Oosterlee & Grzelak (2020), p. 248
         :param u: Same as in the characteristic function
         :return: A helper term
         """
@@ -73,7 +73,7 @@ class HestonProcess(AffineProcess):
 
     def _function_g(self, u: npt.NDArray[np.complex128]) -> npt.NDArray[np.complex128]:
         """
-                The helper function g as found in Osterlee & Grzelak (2020), p. 248
+                The helper function g as found in Oosterlee & Grzelak (2020), p. 248
                 :param u: Same as in the characteristic function
                 :return: A helper term
                 """
@@ -87,7 +87,7 @@ class HestonProcess(AffineProcess):
     ) -> npt.NDArray[np.complex128]:
         """
         The characteristic function of the log return increment of the Heston process. We use the formulation as found
-        in Osterlee and Grzelak (2020), p.248.
+        in Oosterlee and Grzelak (2020), p.248.
         :param u: The frequency at which to evaluate the characteristic function.
         :param end_time: The time of maturity
         :param start_time: The time t_0, typically 0
@@ -118,7 +118,7 @@ class HestonProcess(AffineProcess):
             self, u: npt.ArrayLike, end_time: float, start_time: float = 0
     ) -> npt.NDArray[np.complex128]:
         """
-        The expression c_bar as found in Osterlee & Grzelak (2020), p.249
+        The expression c_bar as found in Oosterlee & Grzelak (2020), p.249
         :param u: Frequency at which the characteristic function is evaluated
         :param end_time: Time of maturity
         :param start_time: Time t_0, typically 0
