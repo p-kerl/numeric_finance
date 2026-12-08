@@ -1,7 +1,7 @@
 # quantfinance: Numerical methods for finance
 
 This package implements typical numerical operations in quantitative finance. The aim is to implement, for
-common affine diffusion process, three operations. Calibration under risk-neutral measure, calibration under
+common affine diffusion processes, three operations. Calibration under riskneutral measure, calibration under
 physical measure, and Monte Carlo simulation.
 
 I mostly follow Osterlee & Grzelak (2020), "Mathematical Modeling and Computation in Finance", and will reference this
@@ -43,7 +43,8 @@ defined here. All affine processes will also have a specification, which is the 
 
 Some test scripts are included in /scripts. These show successful recovery of input parameters using the riskneutral
 calibration, a validation of the COS Greeks against a finite difference computation, and a successful calibration to
-AAPL options data. (The AAPL data is not supplied, a script for getting it is supplied in /scripts/data_acquisition).
+AAPL options data. (The AAPL data is not supplied, a script for getting it via yfinance 
+(https://pypi.org/project/yfinance/) is supplied in /scripts/data_acquisition).
 The test scripts are largely AI-generated.
 
 ## Installation
