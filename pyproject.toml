@@ -8,13 +8,13 @@ dependencies = [
     "numpy==2.2.6",
     "pandas>=2.3",
     "scipy>=1.18.1",
-    "scipy-stubs~=1.18.1",
     "yfinance>=1.8.0",
 ]
 
 [dependency-groups]
 dev = [
     "pandas-stubs>=3.1.0.261029",
+    "scipy-stubs~=1.18.1",
 ]
 [build-system]
 requires = ["hatchling"]
