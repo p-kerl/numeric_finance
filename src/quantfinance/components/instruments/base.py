@@ -3,7 +3,7 @@ from abc import ABC, abstractmethod
 import numpy as np
 import numpy.typing as npt
 
-from components.processes.base import AffineProcess
+from quantfinance.components.processes.base import AffineProcess
 
 
 class FinancialInstrument(ABC):

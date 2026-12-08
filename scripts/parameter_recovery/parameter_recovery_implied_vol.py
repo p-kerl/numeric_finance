@@ -16,10 +16,11 @@ sensitive to them than the price schemes because it inverts model quotes too.
 import math
 import numpy as np
 
-from components.specifications.heston_specification import HestonSpec
-from pricing.cos_pricer import CosPricer
-from fitting.riskneutral_calibrator import RiskNeutralCalibrator
-from pricing.cos_utils import ATM_THRESHOLD
+from quantfinance import HestonSpec
+from quantfinance import CosPricer
+from quantfinance import RiskNeutralCalibrator
+
+ATM_THRESHOLD = -0.01
 
 TRUE_SPEC = HestonSpec(kappa=1.5, v_bar=0.04, v_zero=0.03, gamma=0.5, rho=-0.7)
 

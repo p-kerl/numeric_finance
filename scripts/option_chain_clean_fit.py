@@ -6,8 +6,8 @@ import numpy as np
 import pandas as pd
 from matplotlib import pyplot as plt
 
-from components.specifications.heston_specification import HestonSpec
-from interfaces.calibration import Calibration
+from quantfinance.components.specifications import HestonSpec
+from quantfinance.fitting.calibration import Calibration
 
 DATA_DIR = '../data/option_prices'
 TICKER = 'AAPL'

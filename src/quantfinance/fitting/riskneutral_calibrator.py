@@ -7,10 +7,10 @@ import numpy.typing as npt
 
 import scipy as sp
 
-from components.specifications.base import Specification
-from pricing.cos_pricer import CosPricer
-from pricing.cos_utils import CosUtils
-from pricing.implied_vol_solver import ImpliedVolSolver
+from quantfinance.components.specifications.base import Specification
+from quantfinance.pricing.cos_pricer import CosPricer
+from quantfinance.pricing.cos_utils import CosUtils
+from quantfinance.pricing.implied_vol_solver import ImpliedVolSolver
 
 DEFAULT_COS_PRICER = CosPricer()
 MAX_SORT_ATTEMPTS = 10

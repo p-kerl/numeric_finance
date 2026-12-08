@@ -3,15 +3,29 @@ import logging
 import numpy as np
 import numpy.typing as npt
 
-from components.processes.base import AffineProcess
-from pricing.cos_pricer import CosPricer
-from pricing.implied_vol_solver import ImpliedVolSolver
+from quantfinance.components.processes.base import AffineProcess
+from quantfinance.pricing.cos_pricer import CosPricer
+from quantfinance.pricing.implied_vol_solver import ImpliedVolSolver
 
 ATM_THRESHOLD = -1e-2
 
 logger = logging.getLogger(__name__)
 
 class CosUtils:
+
+    """
+    A utility class for transforming the output of a COS pricer. Mainly used to format the data used in a calibration
+    problem.
+
+    Attributes:
+        cos_pricer (CosPricer): The COS pricer used to generate the prices.
+        atm_threshold (float): It is desirable for calibration problems that the option value of an instruments be as
+            large as possible relative to its intrinsic value. As such, a table used in calibration should not contain
+            ITM positions, where possible. This is easily achieved by using ATM and OTM calls to cover large strikes,
+            and OTM puts to cover small strikes. The atm_threshold gives the forward log moneyness at which the table
+            creator switches from using puts to using calls. Defaults to -0.01. If an all-calls table is wanted, choose
+            a very high value, if an all puts table is wanted, choose 0.
+    """
 
     def __init__(
             self,
@@ -89,6 +103,13 @@ class CosUtils:
         fw_log_moneyness:npt.NDArray[np.float64],
         starting_price:float
     ) -> npt.NDArray[np.float64]:
+        """
+        An implementation of the put call parity to transform call prices into put prices.
+        :param call_price: The call price
+        :param fw_log_moneyness: The forward log moneyness
+        :param starting_price: The underlying's price at time zero
+        :return: The put price
+        """
         put_price = call_price + starting_price * (np.exp(fw_log_moneyness) - 1)
         return put_price
 
@@ -115,6 +136,8 @@ class CosUtils:
         :param calculate_implied_vol: Whether to calculate the implied volatility or not.
         :param use_only_call_side: Whether to use only call side and get OTM puts via PC-parity, or to calculate both
         call and put prices and check no-arbitrage.
+
+        :return: The table as described above, as a numpy array.
         """
 
         logger.debug(f"Calculating calibration table for {len(maturities)} maturities.")

@@ -1,4 +1,3 @@
-import math
 from typing import Optional
 
 import numpy as np
@@ -6,13 +5,17 @@ import numpy.typing as npt
 
 import pandas as pd
 
-from components.specifications.base import Specification
-from fitting.riskneutral_calibrator import RiskNeutralCalibrator
-from pricing.implied_vol_solver import ImpliedVolSolver
+from quantfinance.components.specifications.base import Specification
+from quantfinance.fitting.riskneutral_calibrator import RiskNeutralCalibrator
+from quantfinance.pricing.implied_vol_solver import ImpliedVolSolver
 
 ATM_THRESHOLD = -1e-2
 
 class Calibration:
+
+    """
+
+    """
 
     def __init__(self) -> None:
         pass

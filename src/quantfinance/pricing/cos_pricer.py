@@ -4,11 +4,24 @@ import math
 import numpy as np
 import numpy.typing as npt
 
-from components.processes.base import AffineProcess
+from quantfinance.components.processes.base import AffineProcess
 
 logger = logging.getLogger(__name__)
 
 class CosPricer:
+
+    """
+    The COS method for European Option valuation as described in Chapter 6 of Osterlee & Grzelak (2020). Essentially,
+    we substitute the density function by its Fourier cosine expansion. Advantages of the Fourier Cosine method is that
+    Greeks are computed at essentially zero added numerical cost, and that we can find the prices at exact strikes.
+
+    Attributes:
+        integration_range (float): We use the simple integration range proposed in Remark 6.4.2 on page 179 of Osterlee
+            & Grzelak (2020). This is the recommended procedure when pricing multiple strikes simultaneously. The
+            integration range is computed as -+ integration_range * sqrt(maturity).
+        number_terms (float): The number of terms in the Fourier cosine expansion. Increasing this buys numerical
+            accuracy at the cost of speed. It is recommended to choose some power of two.
+    """
 
     def __init__(
             self,
@@ -21,7 +34,25 @@ class CosPricer:
                      f' number of terms: {self.number_terms}')
 
     @staticmethod
-    def _chi(k: int, a: float, b: float, c: float, d: float) -> npt.NDArray[np.float64]:
+    def _chi(
+            k: npt.NDArray[np.int64], a: float, b: float, c: float, d: float
+    ) -> npt.NDArray[np.float64]:
+
+        """
+        The function chi in Equation (6.32) on page 172 of Osterlee & Grzelak (2020), giving a part of the cosine series
+            coefficient.
+
+        Parameters:
+            k (npt.NDArray[np.int64]): Array of indexes of the cosine expansion terms.
+            a (float): Start of the cosine evaluation integral
+            b (float): End of the cosine evaluation integral
+            c (float): Start of the integration integral
+            d (float): End of the integration integral
+
+        Returns:
+            npt.NDArray(np.float64): The  components of the coefficients for the cosine expansion terms, ordered by k.
+        """
+
         part1:float = 1 / (1 + (k * math.pi / (b - a)) ** 2)
         part2:npt.NDArray[np.float64] = (
                 np.cos(k * math.pi * (d - a) / (b - a)) * np.exp(d) -
@@ -40,6 +71,22 @@ class CosPricer:
             c: float,
             d: float,
     ) -> npt.NDArray[np.float64]:
+
+        """
+        The function psi in Equation (6.33) on page 172 of Osterlee & Grzelak (2020), giving a part of the cosine series
+            coefficient.
+
+        Parameters:
+            k (npt.NDArray[np.int64]): Array of indexes of the cosine expansion terms.
+            a (float): Start of the cosine evaluation integral
+            b (float): End of the cosine evaluation integral
+            c (float): Start of the integration integral
+            d (float): End of the integration integral
+
+        Returns:
+            npt.NDArray(np.float64): The components of the coefficients for the cosine expansion terms, ordered by k.
+        """
+
         result = np.empty_like(k, dtype=np.float64)
 
         k_pi_over_range = k * math.pi / (b - a)
@@ -64,6 +111,20 @@ class CosPricer:
             b: float,
             call: bool = True,
     ) -> npt.NDArray[np.float64]:
+
+        """
+        The functions H_call and H_put in Equations (6.34) and (6.35) on page 173 of Osterlee & Grzelak (2020). These
+        are the cosine series coefficients used in Equation (6.28) for calls and puts, respectively.
+
+        Parameters:
+            k (npt.NDArray[np.int64]): Array of indexes of the cosine expansion terms.
+            a (float): Start of the cosine evaluation integral
+            b (float): End of the cosine evaluation integral
+
+        Returns:
+            npt.NDArray(np.float64): The cosine series coefficients.
+        """
+
         if call:
             return 2 / (b - a) * (self._chi(k, a, b, c=0, d=b) - self._psi(k, a, b, c=0, d=b))
         else:
@@ -72,14 +133,27 @@ class CosPricer:
     def price_european(
             self,
             affine_process: AffineProcess,
-            strikes_per_maturity: list[npt.NDArray[np.float64]] | npt.NDArray[np.float64],
             maturities: list[float],
+            strikes_per_maturity: list[npt.NDArray[np.float64]] | npt.NDArray[np.float64],
             call: bool = True,
     ) -> list[dict]:
-        """Price European options via the COS method, vectorized over the series terms.
+        """
+        The COS method for European option valuation. The core is an implementation of Equation (6.28) on page 171 of
+        Osterlee & Grzelak (2020), vectorized over all expansion terms to optimize runtime. We also implement the
+        computation of the option Greeks Delta (6.36), Gamma (6.37) and Vega (8.56).
 
-        Requires the process's `char_function` and `cos_vega_c_bar` to accept
-        `u` as a 1-D array (element-wise evaluation) in addition to scalars.
+        Parameters:
+            affine_process (AffineProcess): The stochastic process defining the underlying's dynamics. Supplies the
+                characteristic funtion.
+            maturities (list[float]): A list of maturities in years.
+            strikes_per_maturity (list[npt.NDArray[np.float64]] | npt.NDArray[np.float64]): A list of strike arrays or a
+                single arrays of strikes. If a list of strike arrays, the ith array is evaluated at the ith maturity. If
+                a single array of strikes, this array is evaluated at every maturity.
+            call (bool): Wether to generate call prices or put prices. Defaults to True, which generates call prices.
+
+        Returns:
+            A dict with length equal to the number of evaluated maturity/ strike combinations. The dict gives the
+            maturity, strike, price, Delta, Gamma and Vega of a European option.
         """
         riskfree = affine_process.get_riskfree_rate()
         starting_value = affine_process.get_starting_price()

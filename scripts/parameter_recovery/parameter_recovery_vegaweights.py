@@ -16,11 +16,12 @@ Exercises paths never tested before:
 import math
 import numpy as np
 
-from components.specifications.heston_specification import HestonSpec
-from pricing.cos_pricer import CosPricer
-from fitting.riskneutral_calibrator import RiskNeutralCalibrator
-from pricing.cos_utils import ATM_THRESHOLD
-from pricing.implied_vol_solver import ImpliedVolSolver
+from quantfinance import HestonSpec
+from quantfinance import CosPricer
+from quantfinance import RiskNeutralCalibrator
+from quantfinance import ImpliedVolSolver
+
+ATM_THRESHOLD = -.01
 
 # --- Ground truth: same equity-like parameters as the other recovery tests ----
 TRUE_SPEC = HestonSpec(kappa=1.5, v_bar=0.04, v_zero=0.03, gamma=0.5, rho=-0.7)
