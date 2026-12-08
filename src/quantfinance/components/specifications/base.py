@@ -28,3 +28,7 @@ class Specification(ABC):
     @abstractmethod
     def get_parameter_names(self) -> list[str]:
         raise NotImplementedError()
+
+    @abstractmethod
+    def get_name(self) -> str:
+        raise NotImplementedError()

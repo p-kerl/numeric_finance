@@ -21,6 +21,28 @@ _UPPER_BOUNDS = np.array([15.0, 1.0, 4.0, 5.0, 0.999])
 @dataclass
 class HestonSpec(Specification):
 
+    """
+    Specifies the Heston process. The Heston process is a stochastic volatility process. We deal with two stochastic
+        differential equations. The stock price is driven by the equation
+
+    dS(t) = riskfree * S(t)dt + sqrt(v(t))S(t)dW_x(t),
+
+    while the volatility is driven by a square-root CIR process
+
+    dv(t) = kappa * (v_bar - v(t)) + gamma * sqrt(v(t))dW_v(t),
+
+    with W_x and W_v Wiener processes with correlation rho, and boundary conditions
+
+    S(t_0) = s_zero = exp(x_zero), v(t_0) = v_zero.
+
+    Attributes:
+        kappa (float): The speed of mean reversion. Must be in [0.001, 15].
+        v_bar (float): The long-term mean of the variance process. Must be in [0.0001, 1].
+        v_zero (float): The variance at time zero. Must be in [0.0001, 4].
+        gamma (float): The volatility of the variance process. Must be in [0.001, 5].
+        rho (float): The correlation of W_x and W_v, must be in [-0.999, 0.999].
+    """
+
     kappa: float = 1.0
     v_bar: float = 0.04
     v_zero: float = 0.04
@@ -38,6 +60,14 @@ class HestonSpec(Specification):
             raise ValueError(f"Initial parameters outside calibration bounds: {bad}")
 
     def get_process(self, riskfree: float = 0, start_value: float = 0) -> AffineProcess:
+
+        """
+        Creates the Heston process specified by the specification.
+        :param riskfree: The riskfree interest rate.
+        :param start_value: The current underlying price.
+        :return: The Heston process.
+        """
+
         return HestonProcess(
             riskfree=riskfree,
             kappa=self.kappa,
@@ -49,6 +79,9 @@ class HestonSpec(Specification):
         )
 
     def get_parameters(self) -> npt.NDArray[np.float64]:
+        """
+        :return: An array of Heston parameters kappa, v_bar, v_zero, gamma, rho
+        """
         return np.array([self.kappa, self.v_bar, self.v_zero, self.gamma, self.rho])
 
     def set_parameters(self, parameters: npt.NDArray[np.float64]) -> None:
@@ -75,3 +108,6 @@ class HestonSpec(Specification):
 
     def get_parameter_names(self) -> list[str]:
         return list(_PARAMETER_NAMES)
+
+    def get_name(self) -> str:
+        return "Heston_Specification"
