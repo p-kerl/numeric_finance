@@ -33,29 +33,6 @@ The following is planned to be implemented:
 
 Clearly, this is not yet on PyPI. Just install it from GitHub if you want to try it.
 
-## Project Layout
-
-While the project is at an overall early stage of development, the layout of the project is already well planned. The
-current setup of src/quantfinance is split into three parts.
-
-- **Components** contains all objects which are mainly used to save attributes and supply methods. All processes are
-defined here. All affine processes will also have a specification, which is the basic object used in fitting.
-
-- **Fitting** contains the classes used in setting up and solving calibration problems.
-
-- **Pricing** contains the classes used in setting up and solving pricing problems.
-
-Some test scripts are included in /scripts. These show successful recovery of input parameters using the riskneutral
-calibration, a validation of the COS Greeks against a finite difference computation, and a successful calibration to
-AAPL options data. (The AAPL data is not supplied, a script for getting it via yfinance 
-(https://pypi.org/project/yfinance/) is supplied in /scripts/data_acquisition).
-The test scripts are largely AI-generated.
-
-
-## Installation
-
-Clearly, this is not yet on PyPI. Just install it from GitHub if you want to try it.
-
 ```bash
 pip install numeric_finance @ git+https://github.com/p-kerl/numeric_finance.git
 ```
@@ -99,7 +76,23 @@ fitted = calibrate_riskneutral(
 for name, p, t in zip(fitted.get_parameter_names(), fitted.get_parameters(), [1.5, 0.04, 0.03, 0.5, -0.7]):
     print(f"{name:>6}: {p:.4f}   (true {t})")
 ```
+## Project Layout
 
+While the project is at an overall early stage of development, the layout of the project is already well planned. The
+current setup of src/quantfinance is split into three parts.
+
+- **Components** contains all objects which are mainly used to save attributes and supply methods. All processes are
+defined here. All affine processes will also have a specification, which is the basic object used in fitting.
+
+- **Fitting** contains the classes used in setting up and solving calibration problems.
+
+- **Pricing** contains the classes used in setting up and solving pricing problems.
+
+Some test scripts are included in /scripts. These show successful recovery of input parameters using the riskneutral
+calibration, a validation of the COS Greeks against a finite difference computation, and a successful calibration to
+AAPL options data. (The AAPL data is not supplied, a script for getting it via yfinance 
+(https://pypi.org/project/yfinance/) is supplied in /scripts/data_acquisition).
+The test scripts are largely AI-generated.
 
 
 
