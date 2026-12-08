@@ -7,10 +7,10 @@ if it succeeds, the AAPL misbehavior is objective/data-side.
 import math
 import numpy as np
 
-from quantfinance.components.specifications import HestonSpec
-from quantfinance.pricing import CosPricer
-from quantfinance.pricing import CosUtils
-from quantfinance.fitting import RiskNeutralCalibrator
+from quantfinance import HestonSpec
+from quantfinance import CosPricer
+from quantfinance import CosUtils
+from quantfinance import RiskNeutralCalibrator
 
 # --- Ground truth: a sane, equity-like Heston parameter set -------------------
 TRUE_SPEC = HestonSpec(kappa=1.5, v_bar=0.04, v_zero=0.03, gamma=0.5, rho=-0.7)

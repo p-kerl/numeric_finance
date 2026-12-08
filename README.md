@@ -1,1 +1,50 @@
-# heston_process
+# quantfinance: Numerical methods for finance
+
+This package implements typical numerical operations in quantitative finance. The aim is to implement, for
+common affine diffusion process, three operations. Calibration under risk-neutral measure, calibration under
+physical measure, and Monte Carlo simulation.
+
+I mostly follow Osterlee & Grzelak (2020), "Mathematical Modeling and Computation in Finance", and will reference this
+quite commonly in the documentation.
+
+## Current state
+Note that this is **WORK IN PROGRESS**, and any and all features are subject to change. Currently, only calibration of the
+Heston Process under $\mathbb{Q}$ and pricing via the COS method are implemented.
+
+## Planned expansions
+The following is planned to be implemented:
+
+- Processes:
+  - Merton
+  - Bates
+  - Kou
+  - Variance Gamma
+  - Normal Inverse Gaussian
+
+- Calibration
+  - Maximum-Likelihood calibration under $\mathbb{P}$ to intraday data.
+  - If feasible, fitting dependence under $\mathbb{P}$, which would be of interest to pricing multi-underlying
+    derivatives.
+
+- Pricing & Risk Management
+  - Monte Carlo Simulation of all processes.
+
+## Project Layout
+
+While the project is at an overall early stage of development, the layout of the project is already well planned. The
+current setup of src/quantfinance is split into three parts.
+
+- **Components** contains all objects which are mainly used to save attributes and supply methods. All processes are defined
+here. All affine processes will also have a specification, which is the basic object used in fitting.
+
+- **Fitting** contains the classes used in setting up and solving calibration problems.
+
+- **Pricing** contains the classes used in setting up and solving pricing problems.
+
+Some test scripts are included in /scripts. These show successful recovery of input parameters using the riskneutral
+calibration, a validation of the COS Greeks against a finite difference computation, and a successful calibration to
+AAPL options data. (The AAPL data is not supplied, a script for getting it is supplied in /scripts/data_acquisition).
+
+## Installation
+
+Clearly, this is not yet on PyPI. Just install it from GitHub if you want to try it.
