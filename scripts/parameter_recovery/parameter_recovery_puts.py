@@ -14,9 +14,9 @@ self-consistency) and the FD test (calls only).
 import math
 import numpy as np
 
-from quantfinance import HestonSpec
-from quantfinance import CosPricer
-from quantfinance import Calibration
+from numeric_finance import HestonSpec
+from numeric_finance import CosPricer
+from numeric_finance import Calibration
 
 # --- Ground truth: same equity-like parameters as the call-side test ----------
 TRUE_SPEC = HestonSpec(kappa=1.5, v_bar=0.04, v_zero=0.03, gamma=0.5, rho=-0.7)
@@ -131,7 +131,7 @@ def main():
     # ---------------------------------------------------------------
     # Reconstruct the calibrator the same way calibrate_riskneutral does to
     # interrogate residuals directly.
-    from quantfinance.fitting import RiskNeutralCalibrator
+    from numeric_finance.fitting import RiskNeutralCalibrator
     calibrator = RiskNeutralCalibrator(
         riskfree_rate=RISKFREE,
         underlying_price=SPOT,

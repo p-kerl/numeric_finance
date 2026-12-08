@@ -4,7 +4,7 @@ from typing import Tuple
 import numpy as np
 import numpy.typing as npt
 
-from quantfinance.components.processes.base import AffineProcess
+from numeric_finance.components.processes.base import AffineProcess
 
 
 class Specification(ABC):

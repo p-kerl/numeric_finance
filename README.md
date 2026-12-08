@@ -1,4 +1,4 @@
-# quantfinance: Numerical methods for finance
+# numeric_finance: Numerical methods for finance
 
 This package implements typical numerical operations in quantitative finance. The aim is to implement, for
 common affine diffusion processes, three operations. Calibration under riskneutral measure, calibration under

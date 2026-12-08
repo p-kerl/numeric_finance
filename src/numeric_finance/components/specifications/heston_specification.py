@@ -5,9 +5,9 @@ from typing import Tuple
 import numpy as np
 import numpy.typing as npt
 
-from quantfinance.components.processes.base import AffineProcess
-from quantfinance.components.processes.heston_process import HestonProcess
-from quantfinance.components.specifications.base import Specification
+from numeric_finance.components.processes.base import AffineProcess
+from numeric_finance.components.processes.heston_process import HestonProcess
+from numeric_finance.components.specifications.base import Specification
 
 # Ordered once, referenced everywhere. get/set/bounds all read from this list,
 # so the encoding contract has exactly one home.

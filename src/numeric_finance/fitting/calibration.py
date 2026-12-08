@@ -6,9 +6,9 @@ import numpy.typing as npt
 
 import pandas as pd
 
-from quantfinance.components.specifications.base import Specification
-from quantfinance.fitting.riskneutral_calibrator import RiskNeutralCalibrator
-from quantfinance.pricing.implied_vol_solver import ImpliedVolSolver
+from numeric_finance.components.specifications.base import Specification
+from numeric_finance.fitting.riskneutral_calibrator import RiskNeutralCalibrator
+from numeric_finance.pricing.implied_vol_solver import ImpliedVolSolver
 
 _ATM_THRESHOLD = -1e-2
 

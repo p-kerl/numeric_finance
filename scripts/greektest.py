@@ -11,8 +11,8 @@ import math
 import numpy as np
 import matplotlib.pyplot as plt
 
-from quantfinance import HestonProcess
-from quantfinance import CosPricer
+from numeric_finance import HestonProcess
+from numeric_finance import CosPricer
 
 
 def main():

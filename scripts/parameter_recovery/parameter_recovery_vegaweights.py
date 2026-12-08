@@ -16,10 +16,10 @@ Exercises paths never tested before:
 import math
 import numpy as np
 
-from quantfinance import HestonSpec
-from quantfinance import CosPricer
-from quantfinance import RiskNeutralCalibrator
-from quantfinance import ImpliedVolSolver
+from numeric_finance import HestonSpec
+from numeric_finance import CosPricer
+from numeric_finance import RiskNeutralCalibrator
+from numeric_finance import ImpliedVolSolver
 
 ATM_THRESHOLD = -.01
 

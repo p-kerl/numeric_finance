@@ -1,8 +1,8 @@
 import numpy as np
 from numpy import typing as npt
 
-from quantfinance.components.instruments.base import FinancialInstrument
-from quantfinance.components.processes.base import AffineProcess
+from numeric_finance.components.instruments.base import FinancialInstrument
+from numeric_finance.components.processes.base import AffineProcess
 
 
 class EuropeanOptionBase(FinancialInstrument):

@@ -16,9 +16,9 @@ sensitive to them than the price schemes because it inverts model quotes too.
 import math
 import numpy as np
 
-from quantfinance import HestonSpec
-from quantfinance import CosPricer
-from quantfinance import RiskNeutralCalibrator
+from numeric_finance import HestonSpec
+from numeric_finance import CosPricer
+from numeric_finance import RiskNeutralCalibrator
 
 ATM_THRESHOLD = -0.01
 

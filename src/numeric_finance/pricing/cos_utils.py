@@ -3,9 +3,9 @@ import logging
 import numpy as np
 import numpy.typing as npt
 
-from quantfinance.components.processes.base import AffineProcess
-from quantfinance.pricing.cos_pricer import CosPricer
-from quantfinance.pricing.implied_vol_solver import ImpliedVolSolver
+from numeric_finance.components.processes.base import AffineProcess
+from numeric_finance.pricing.cos_pricer import CosPricer
+from numeric_finance.pricing.implied_vol_solver import ImpliedVolSolver
 
 ATM_THRESHOLD = -1e-2
 
