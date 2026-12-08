@@ -21,7 +21,10 @@ SPOT = 100.0
 # A synthetic chain resembling a real one: several expiries, a few dozen
 # strikes each, centered around the forward.
 MATURITIES = [0.1, 0.25, 0.5, 1.0, 2.0]
-
+GRID_DX = 0.05
+MAX_SD = 2.5        # modest wing extent: ~2.5 SD per side, well clear of dust
+IMPL_VOL_GUESS = 0.25
+ATM_THRESHOLD = -0.01
 
 def make_strike_grid(maturity: float) -> np.ndarray:
     forward = SPOT * math.exp(RISKFREE * maturity)
@@ -37,30 +40,36 @@ def main():
 
     # 1. Generate synthetic market data through the exact path the calibration
     #    uses: table creator with OTM selection via parity.
-    all_strikes, all_maturities, all_prices = [], [], []
+    all_strikes, all_maturities, all_prices, all_calls = [], [], [], []
 
     for maturity in MATURITIES:
-        strikes = make_strike_grid(maturity)
+        forward = SPOT * math.exp(RISKFREE * maturity)
+        n_side = min(12, max(2, int(math.ceil(MAX_SD * IMPL_VOL_GUESS
+                                              * math.sqrt(maturity) / GRID_DX))))
+        strikes = forward * np.exp(np.arange(-n_side, n_side + 1) * GRID_DX)
+        fwm = np.log(strikes / forward)
 
-        # Price calls on the full grid via the table creator (one side is fine:
-        # the table flips ITM legs to OTM puts by parity internally).
-        table = utils.get_calibration_table(
+        calls_out = pricer.price_european(
             affine_process=TRUE_SPEC.get_process(riskfree=RISKFREE, start_value=SPOT),
-            strikes_per_maturity=[strikes],
-            maturities=[maturity],
-            use_only_call_side=True,
-        )
+            strikes_per_maturity=[strikes], maturities=[maturity], call=True,
+        )[0]
+        puts_out = pricer.price_european(
+            affine_process=TRUE_SPEC.get_process(riskfree=RISKFREE, start_value=SPOT),
+            strikes_per_maturity=[strikes], maturities=[maturity], call=False,
+        )[0]
 
-        # Flatten this expiry's rows: cols 0..7 = fwm, maturity, price, delta,
-        # gamma, vega, call_flag, iv
-        for row in table:
-            all_strikes.append(SPOT * math.exp(row[0] + RISKFREE * maturity))
+        for i, x in enumerate(fwm):
+            is_call_side = x >= ATM_THRESHOLD
+            all_strikes.append(strikes[i])
             all_maturities.append(maturity)
-            all_prices.append(row[2])
+            all_calls.append(is_call_side)
+            all_prices.append(calls_out["prices"][i] if is_call_side
+                              else puts_out["prices"][i])
 
     strikes_arr = np.array(all_strikes)
     maturities_arr = np.array(all_maturities)
     prices_arr = np.array(all_prices)
+    calls_arr = np.array(all_calls)
 
     print(f"Synthetic chain: {len(strikes_arr)} quotes, "
           f"{len(MATURITIES)} maturities")
@@ -75,6 +84,7 @@ def main():
         strikes=strikes_arr,
         maturities=maturities_arr,
         market_prices=prices_arr,
+        call_bools=calls_arr
     )
 
     fitted_spec = calibrator.calibrate(initial_spec=initial_spec, scheme="plain_price")

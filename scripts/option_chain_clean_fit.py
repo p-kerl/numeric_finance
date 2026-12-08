@@ -10,7 +10,7 @@ from numeric_finance import HestonSpec
 from numeric_finance import Calibration
 
 DATA_DIR = '../data/option_prices'
-TICKER = 'AAPL'
+TICKER = 'NVDA'
 
 RISKFREE = .045
 
@@ -106,36 +106,115 @@ def main():
     spot = df['spot_at_capture'].iloc[0]
     df = filter_options_data(df, spot=spot, riskfree=RISKFREE)
 
-    df['x'] = np.log(df['strike'] / (df['spot_at_capture'] * np.exp(RISKFREE * df['years_to_expiry'])))
-    plt.scatter(df['x'], df['impliedVolatility'], c=df['years_to_expiry'], s=8)
-    plt.colorbar(label='tau')
-    plt.xlabel('log(K/F)')
-    plt.ylabel('vendor IV')
-
-    plt.show()
-
     initial_spec = HestonSpec()
 
-    start_time = datetime.now()
 
-    fitted_spec = Calibration.calibrate_riskneutral(
-        specification=initial_spec,
-        starting_price=df['spot_at_capture'].iloc[0],
-        riskfree=RISKFREE,
-        strikes=df['strike'].to_numpy(),
-        maturities=df['years_to_expiry'].to_numpy(),
-        mid_prices=df['mid'].to_numpy(),
-        call_bools=df['type'].to_numpy() == 'call',
-        implied_vols=df['impliedVolatility'].to_numpy(),
-    )
 
-    end_time = datetime.now()
+    try:
+        start_time = datetime.now()
+        plain_price_fitted_spec = Calibration.calibrate_riskneutral(
+            specification=initial_spec,
+            starting_price=df['spot_at_capture'].iloc[0],
+            riskfree=RISKFREE,
+            strikes=df['strike'].to_numpy(),
+            maturities=df['years_to_expiry'].to_numpy(),
+            mid_prices=df['mid'].to_numpy(),
+            call_bools=df['type'].to_numpy() == 'call',
+            implied_vols=df['impliedVolatility'].to_numpy(),
+            scheme='plain_price'
+        )
 
-    print(fitted_spec)
+        end_time = datetime.now()
 
-    print(f"Calibration time: {end_time - start_time}")
+        print("\n Plain price: \n")
+        print(plain_price_fitted_spec)
+        print(f"Calibration time: {end_time - start_time}")
+    except:
+        print("Plain price calibration failed.")
 
-    pass
+    try:
+        start_time = datetime.now()
+        iv_fitted_spec = Calibration.calibrate_riskneutral(
+            specification=initial_spec,
+            starting_price=df['spot_at_capture'].iloc[0],
+            riskfree=RISKFREE,
+            strikes=df['strike'].to_numpy(),
+            maturities=df['years_to_expiry'].to_numpy(),
+            mid_prices=df['mid'].to_numpy(),
+            call_bools=df['type'].to_numpy() == 'call',
+            implied_vols=df['impliedVolatility'].to_numpy(),
+            scheme='implied_vol'
+        )
+        end_time = datetime.now()
+
+        print("\n Implied Volatility (YF IVs): \n")
+        print(iv_fitted_spec)
+        print(f"Calibration time: {end_time - start_time}")
+    except:
+        print("Implied volatility calibration failed.")
+
+    try:
+        start_time = datetime.now()
+        iv_fitted_spec = Calibration.calibrate_riskneutral(
+            specification=initial_spec,
+            starting_price=df['spot_at_capture'].iloc[0],
+            riskfree=RISKFREE,
+            strikes=df['strike'].to_numpy(),
+            maturities=df['years_to_expiry'].to_numpy(),
+            mid_prices=df['mid'].to_numpy(),
+            call_bools=df['type'].to_numpy() == 'call',
+            implied_vols=None,
+            scheme='implied_vol'
+        )
+        end_time = datetime.now()
+
+        print("\n Implied Volatility (generated IVs): \n")
+        print(iv_fitted_spec)
+        print(f"Calibration time: {end_time - start_time}")
+    except:
+        print("Implied volatility calibration failed.")
+
+    try:
+        start_time = datetime.now()
+        vega_fitted_spec = Calibration.calibrate_riskneutral(
+            specification=initial_spec,
+            starting_price=df['spot_at_capture'].iloc[0],
+            riskfree=RISKFREE,
+            strikes=df['strike'].to_numpy(),
+            maturities=df['years_to_expiry'].to_numpy(),
+            mid_prices=df['mid'].to_numpy(),
+            call_bools=df['type'].to_numpy() == 'call',
+            implied_vols=df['impliedVolatility'].to_numpy(),
+            scheme='vega_linearized'
+        )
+        end_time = datetime.now()
+
+        print("\n Vega Linearized (YF IVs): \n")
+        print(vega_fitted_spec)
+        print(f"Calibration time: {end_time - start_time}")
+    except:
+        print("Vega linearized calibration failed")
+
+    try:
+        start_time = datetime.now()
+        vega_fitted_spec = Calibration.calibrate_riskneutral(
+            specification=initial_spec,
+            starting_price=df['spot_at_capture'].iloc[0],
+            riskfree=RISKFREE,
+            strikes=df['strike'].to_numpy(),
+            maturities=df['years_to_expiry'].to_numpy(),
+            mid_prices=df['mid'].to_numpy(),
+            call_bools=df['type'].to_numpy() == 'call',
+            implied_vols=None,
+            scheme='vega_linearized'
+        )
+        end_time = datetime.now()
+
+        print("\n Vega Linearized (Generated IVs): \n")
+        print(vega_fitted_spec)
+        print(f"Calibration time: {end_time - start_time}")
+    except:
+        print("Vega linearized calibration failed")
 
 if __name__ == '__main__':
     main()

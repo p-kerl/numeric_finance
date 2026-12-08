@@ -91,10 +91,10 @@ def main():
     chk_strikes = chk_forward * np.exp(np.arange(-3, 1) * GRID_DX)
     chk_calls = pricer.price_european(
         TRUE_SPEC.get_process(riskfree=RISKFREE, start_value=SPOT),
-        [chk_strikes], [chk_mat], call=True)[0]["prices"]
+         [chk_mat],[chk_strikes], call=True)[0]["prices"]
     chk_puts = pricer.price_european(
         TRUE_SPEC.get_process(riskfree=RISKFREE, start_value=SPOT),
-        [chk_strikes], [chk_mat], call=False)[0]["prices"]
+         [chk_mat],[chk_strikes], call=False)[0]["prices"]
     chk_parity = chk_calls - SPOT * (np.exp(np.log(chk_strikes / chk_forward)) - 1)
     print(f"[CHECK] kernel put vs parity put, deep wing (should differ by "
           f"floating-point dust only, since kernel satisfies parity exactly): "
@@ -131,7 +131,7 @@ def main():
     # ---------------------------------------------------------------
     # Reconstruct the calibrator the same way calibrate_riskneutral does to
     # interrogate residuals directly.
-    from numeric_finance.fitting import RiskNeutralCalibrator
+    from numeric_finance import RiskNeutralCalibrator
     calibrator = RiskNeutralCalibrator(
         riskfree_rate=RISKFREE,
         underlying_price=SPOT,
