@@ -9,7 +9,7 @@ from numeric_finance.pricing.cos_utils import CosUtils
 from numeric_finance.pricing.implied_vol_solver import ImpliedVolSolver
 
 __all__ = ["HestonProcess", "HestonSpec",
-           "RiskNeutralCalibrator", "Calibration",
+           "RiskNeutralCalibrator", "Calibration", "calibrate_riskneutral",
            "CosPricer", "CosUtils", "ImpliedVolSolver"]
 
 calibrate_riskneutral = Calibration.calibrate_riskneutral
