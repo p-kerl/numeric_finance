@@ -50,3 +50,5 @@ The test scripts are largely AI-generated.
 ## Installation
 
 Clearly, this is not yet on PyPI. Just install it from GitHub if you want to try it.
+
+Licensed under GPLv-3.0
