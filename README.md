@@ -8,8 +8,8 @@ I mostly follow Osterlee & Grzelak (2020), "Mathematical Modeling and Computatio
 quite commonly in the documentation.
 
 ## Current state
-Note that this is **WORK IN PROGRESS**, and any and all features are subject to change. Currently, only calibration of the
-Heston Process under $\mathbb{Q}$ and pricing via the COS method are implemented.
+Note that this is **WORK IN PROGRESS**, and any and all features are subject to change. Currently, only calibration of
+the Heston Process under $\mathbb{Q}$ and pricing via the COS method are implemented.
 
 ## Planned expansions
 The following is planned to be implemented:
@@ -34,8 +34,8 @@ The following is planned to be implemented:
 While the project is at an overall early stage of development, the layout of the project is already well planned. The
 current setup of src/quantfinance is split into three parts.
 
-- **Components** contains all objects which are mainly used to save attributes and supply methods. All processes are defined
-here. All affine processes will also have a specification, which is the basic object used in fitting.
+- **Components** contains all objects which are mainly used to save attributes and supply methods. All processes are
+defined here. All affine processes will also have a specification, which is the basic object used in fitting.
 
 - **Fitting** contains the classes used in setting up and solving calibration problems.
 
@@ -44,6 +44,7 @@ here. All affine processes will also have a specification, which is the basic ob
 Some test scripts are included in /scripts. These show successful recovery of input parameters using the riskneutral
 calibration, a validation of the COS Greeks against a finite difference computation, and a successful calibration to
 AAPL options data. (The AAPL data is not supplied, a script for getting it is supplied in /scripts/data_acquisition).
+The test scripts are largely AI-generated.
 
 ## Installation
 
