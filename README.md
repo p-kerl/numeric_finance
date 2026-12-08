@@ -34,7 +34,7 @@ The following is planned to be implemented:
 Clearly, this is not yet on PyPI. Just install it from GitHub if you want to try it.
 
 ```bash
-pip install numeric_finance @ git+https://github.com/p-kerl/numeric_finance.git
+pip install numeric_finance@git+https://github.com/p-kerl/numeric_finance.git
 ```
 
 ## Quickstart
